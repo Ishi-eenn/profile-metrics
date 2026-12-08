@@ -83,6 +83,65 @@ METRICS_TERMINAL="languages | profile" npm start                        # 左右
 `METRICS_LANGUAGES=bytes`。自動実行ではワークフローの
 `Generate` ステップの `env:` で設定します。
 
+## 自分のプロフィールで使う
+
+fork は不要です。プロフィール用リポジトリ（`<ユーザー名>/<ユーザー名>`）に次の
+ワークフローを置くだけで、毎日画像が生成され、そのリポジトリの
+`metrics-output` ブランチに publish されます。
+
+```yaml
+# .github/workflows/metrics.yml
+name: Metrics
+on:
+  schedule: [{ cron: "0 0 * * *" }]  # 毎日更新
+  workflow_dispatch:                  # 手動実行用
+
+permissions:
+  contents: write
+
+jobs:
+  metrics:
+    runs-on: ubuntu-latest
+    steps:
+      # profile-metrics のコードを取得
+      - uses: actions/checkout@v4
+        with:
+          repository: Ishi-eenn/profile-metrics
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - run: npm ci
+
+      - run: npm start
+        env:
+          GITHUB_TOKEN: ${{ secrets.METRICS_TOKEN || secrets.GITHUB_TOKEN }}
+          METRICS_USER: ${{ github.repository_owner }}
+          # 表示内容は下の「カードのレイアウト」の環境変数で変更できます
+          METRICS_TERMINAL: profile,activity | repositories,languages
+
+      - run: |
+          mkdir -p public
+          cp metrics.svg terminal.svg public/
+
+      # 自分のリポジトリの metrics-output ブランチに publish
+      - uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          branch: metrics-output
+          folder: public
+          single-commit: true
+```
+
+ワークフローを置いたら、Actions タブから「Metrics」を手動実行（Run workflow）
+します。生成後、プロフィールの README から次のように参照します:
+
+```md
+<img src="https://raw.githubusercontent.com/<ユーザー名>/<ユーザー名>/metrics-output/terminal.svg" width="480" />
+```
+
+プライベート貢献も数えたい場合は、下の「プライベート貢献（任意）」を参照してください。
+
 ## ローカル実行
 
 ```bash

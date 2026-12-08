@@ -82,6 +82,65 @@ Defaults: `METRICS_ORDER=header,activity | repositories,languages`,
 `METRICS_LANGUAGES=bytes`. Set them in the
 workflow's `Generate` step `env:` for automated runs.
 
+## Use it on your own profile
+
+No fork needed. Add the workflow below to your profile repository
+(`<user>/<user>`); it regenerates the images daily and publishes them to that
+repository's `metrics-output` branch.
+
+```yaml
+# .github/workflows/metrics.yml
+name: Metrics
+on:
+  schedule: [{ cron: "0 0 * * *" }]  # daily
+  workflow_dispatch:                  # manual run
+
+permissions:
+  contents: write
+
+jobs:
+  metrics:
+    runs-on: ubuntu-latest
+    steps:
+      # Fetch the profile-metrics code
+      - uses: actions/checkout@v4
+        with:
+          repository: Ishi-eenn/profile-metrics
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - run: npm ci
+
+      - run: npm start
+        env:
+          GITHUB_TOKEN: ${{ secrets.METRICS_TOKEN || secrets.GITHUB_TOKEN }}
+          METRICS_USER: ${{ github.repository_owner }}
+          # Customize the output with the env vars under "Card layout" below
+          METRICS_TERMINAL: profile,activity | repositories,languages
+
+      - run: |
+          mkdir -p public
+          cp metrics.svg terminal.svg public/
+
+      # Publish to the metrics-output branch of your repository
+      - uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          branch: metrics-output
+          folder: public
+          single-commit: true
+```
+
+Then run "Metrics" once from the Actions tab (Run workflow) and reference the
+image from your profile README:
+
+```md
+<img src="https://raw.githubusercontent.com/<user>/<user>/metrics-output/terminal.svg" width="480" />
+```
+
+To count private contributions too, see "Private contributions (optional)" below.
+
 ## Run locally
 
 ```bash

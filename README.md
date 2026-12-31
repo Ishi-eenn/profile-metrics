@@ -66,6 +66,13 @@ repository no longer dominates the share:
 METRICS_LANGUAGES=commits npm start
 ```
 
+`METRICS_LANGUAGES_EXCLUDE` leaves out languages by name (comma-separated,
+case-insensitive); the remaining shares are rescaled to 100%:
+
+```bash
+METRICS_LANGUAGES_EXCLUDE=CSS,HTML npm start
+```
+
 The terminal image is controlled by `METRICS_TERMINAL`: `,` orders blocks
 (`profile,activity,repositories,languages`), and `|` splits the window into
 side-by-side panes (tmux-style):
@@ -79,7 +86,7 @@ METRICS_TERMINAL="languages | profile" npm start                        # right/
 Defaults: `METRICS_ORDER=header,activity | repositories,languages`,
 `METRICS_ACTIVITY=commits,reviews,prs,issues,comments`,
 `METRICS_TERMINAL=profile,activity | repositories,languages`,
-`METRICS_LANGUAGES=bytes`. Set them in the
+`METRICS_LANGUAGES=bytes`, `METRICS_LANGUAGES_EXCLUDE` empty. Set them in the
 workflow's `Generate` step `env:` for automated runs.
 
 ## Run locally

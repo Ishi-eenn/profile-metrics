@@ -19,7 +19,9 @@ export async function fetchLanguages(ctx: PluginContext): Promise<LanguageStat[]
   const commitWeighted = process.env.METRICS_LANGUAGES === "commits";
   const totals = commitWeighted ? await commitTotals(ctx) : await byteTotals(ctx);
 
+  const excluded = excludedLanguages();
   const sorted = [...totals.entries()]
+    .filter(([name]) => !excluded.has(name.toLowerCase()))
     .sort((a, b) => b[1].size - a[1].size)
     .slice(0, TOP_N);
   const grand = sorted.reduce((sum, [, v]) => sum + v.size, 0) || 1;
@@ -29,6 +31,16 @@ export async function fetchLanguages(ctx: PluginContext): Promise<LanguageStat[]
     color: v.color,
     pct: (v.size / grand) * 100,
   }));
+}
+
+/** Lowercased language names to leave out, from METRICS_LANGUAGES_EXCLUDE. */
+function excludedLanguages(): Set<string> {
+  return new Set(
+    (process.env.METRICS_LANGUAGES_EXCLUDE ?? "")
+      .split(",")
+      .map((name) => name.trim().toLowerCase())
+      .filter(Boolean),
+  );
 }
 
 /** Source bytes per language, summed over owned repositories. */

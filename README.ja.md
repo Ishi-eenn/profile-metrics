@@ -67,6 +67,13 @@ Languages はソースのバイト数で加重されます。`METRICS_LANGUAGES=
 METRICS_LANGUAGES=commits npm start
 ```
 
+`METRICS_LANGUAGES_EXCLUDE` に言語名をカンマ区切りで指定すると、その言語を除外します
+（大文字小文字は区別しません）。残りの言語の割合は合計 100% になるよう再計算されます:
+
+```bash
+METRICS_LANGUAGES_EXCLUDE=CSS,HTML npm start
+```
+
 ターミナル画像は `METRICS_TERMINAL` で制御します。`,` はブロックの順序
 （`profile,activity,repositories,languages`）、`|` はウィンドウを横並びの
 ペインに分割（tmux 風）します:
@@ -80,7 +87,7 @@ METRICS_TERMINAL="languages | profile" npm start                        # 左右
 デフォルトは `METRICS_ORDER=header,activity | repositories,languages`、
 `METRICS_ACTIVITY=commits,reviews,prs,issues,comments`、
 `METRICS_TERMINAL=profile,activity | repositories,languages`、
-`METRICS_LANGUAGES=bytes`。自動実行ではワークフローの
+`METRICS_LANGUAGES=bytes`、`METRICS_LANGUAGES_EXCLUDE` は空。自動実行ではワークフローの
 `Generate` ステップの `env:` で設定します。
 
 ## ローカル実行
